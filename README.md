@@ -75,5 +75,10 @@ Aplicar, na prática, conceitos e ferramentas de Big Data, compreendendo como di
 
 ---
 
+## Autoras
+
+- **Geovanna dos Santos Benedito**
+- **Sophia Silva Melo**
+
 **Disciplina:** Big Data  
 **Instituição:** Centro Universitário de Brasília — CEUB
