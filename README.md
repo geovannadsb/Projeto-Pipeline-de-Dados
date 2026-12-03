@@ -58,7 +58,7 @@ Observação: a DAG usa `docker exec` com os nomes dos contêineres (`kafka_kafk
 
 - A DAG foi executada manualmente no Airflow. A primeira execução falhou na tarefa `run_spark_job`; após a correção, uma nova execução concluiu as quatro tarefas com sucesso (print abaixo).
 
-![Execução da DAG no Airflow](airflow_dag.png)
+![Execução da DAG no Airflow](Captura%20de%20tela%202026-12-02%20094718.png)
 
 *Figura: DAG `pipeline_final_airquality` no Airflow. A primeira execução falhou em `run_spark_job` e a segunda concluiu as quatro tarefas.*
 
@@ -69,13 +69,12 @@ Observação: a DAG usa `docker exec` com os nomes dos contêineres (`kafka_kafk
 
 A pasta `celery/` reúne exercícios de mensageria e tarefas assíncronas (Redis Pub/Sub, RabbitMQ com Pika e Celery com Redis/RabbitMQ). São atividades da disciplina que não estão integradas a este pipeline.
 
-
 ## 8. Estrutura do projeto
 
 ```text
 .
 ├── README.md
-├── airflow_dag.png      # print da execução da DAG
+├── Captura de tela 2026-12-02 094718.png   # print da execução da DAG
 ├── pipeline/
 │   ├── airquality.csv
 │   ├── kafka_producer_job.py
