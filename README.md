@@ -56,7 +56,12 @@ Observação: a DAG usa `docker exec` com os nomes dos contêineres (`kafka_kafk
 
 ## 6. Resultados e evidências
 
-- A DAG foi executada manualmente no Airflow. A primeira execução falhou na tarefa `run_spark_job`; após a correção, uma nova execução concluiu as quatro tarefas com sucesso (print em `evidencias/`).
+- A DAG foi executada manualmente no Airflow. A primeira execução falhou na tarefa `run_spark_job`; após a correção, uma nova execução concluiu as quatro tarefas com sucesso (print abaixo).
+
+![Execução da DAG no Airflow](airflow_dag.png)
+
+*Figura: DAG `pipeline_final_airquality` no Airflow. A primeira execução falhou em `run_spark_job` e a segunda concluiu as quatro tarefas.*
+
 - Causa da falha da primeira execução e correção: a tarefa `run_spark_job` falhou na primeira execução e foi corrigida antes da segunda, que concluiu as quatro tarefas com sucesso.
 - Limitação desta entrega: por problema na máquina usada no desenvolvimento (reinício do computador e perda do ambiente em execução) antes do envio, não foi possível refazer a captura dos demais registros (arquivos Parquet no MinIO, tópico no Kafka UI e lista de contêineres). Essas evidências podem ser reproduzidas seguindo a seção 5.
 
@@ -70,7 +75,7 @@ A pasta `celery/` reúne exercícios de mensageria e tarefas assíncronas (Redis
 ```text
 .
 ├── README.md
-├── evidencias/          # prints de execução
+├── airflow_dag.png      # print da execução da DAG
 ├── pipeline/
 │   ├── airquality.csv
 │   ├── kafka_producer_job.py
