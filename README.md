@@ -1,84 +1,143 @@
 # Projeto Pipeline de Dados — AirQuality
 
-**Disciplina:** Big Data — Centro Universitário de Brasília (CEUB)
-**Professor:** Klayton R. Castro
+**Disciplina:** Big Data — Centro Universitário de Brasília (CEUB)  
+**Professor:** Klayton R. Castro  
 **Autoras:** Geovanna dos Santos Benedito e Sophia Silva Melo
 
-## 1. Problema
+## 1. Problema e objetivo
 
-Dados de sensores de qualidade do ar (`airquality.csv`: CO, NO2, temperatura, umidade relativa e absoluta) chegam em arquivo CSV com valores em texto e data/hora em colunas separadas. O objetivo é construir um pipeline automatizado que leia esses dados, transporte-os por mensageria, trate os tipos e as datas e os grave em formato analítico (Parquet), pronto para consulta.
+Dados de sensores de qualidade do ar são armazenados no arquivo `airquality.csv`, contendo informações como CO, NO2, temperatura e umidade relativa e absoluta.
+
+O objetivo deste projeto é desenvolver um pipeline de dados automatizado, capaz de realizar a leitura dos registros, enviá-los por meio de mensageria, processá-los e armazenar os resultados em formato Parquet, adequado para consultas e análises.
 
 ## 2. Arquitetura implementada
 
-```text
-airquality.csv -> Producer Python -> Kafka (tópico sensor_raw) -> Spark/PySpark -> MinIO (Parquet)
-                          ^                  ^                         ^                ^
-                          +------------- Apache Airflow (DAG) ---------+----------------+
-```
-
-Todos os contêineres se comunicam pela rede Docker `mybridge`.
-
-## 3. Tecnologias e justificativas
-
-| Tecnologia | Papel no pipeline | Por que foi usada |
-|---|---|---|
-| Docker / rede `mybridge` | Executa os serviços e permite que se encontrem pelo nome | Ambiente reproduzível e isolado |
-| Apache Kafka | Recebe as mensagens JSON no tópico `sensor_raw` | Desacopla quem envia de quem processa |
-| Producer Python (`kafka_producer_job.py`) | Lê o CSV e publica cada linha como JSON | Simula a chegada de dados dos sensores |
-| Apache Spark / PySpark (`spark_process_job.py`) | Lê o Kafka em lote, interpreta o JSON, converte tipos e cria a coluna `timestamp` | Processamento distribuído e escalável |
-| MinIO | Armazena a saída em Parquet (`s3a://air-quality/processed/airquality/`) | Data lake compatível com S3 |
-| Parquet | Formato final | Colunar, compacto e com tipos preservados |
-| Apache Airflow (`pipeline_airquality_dag.py`) | Orquestra e valida | Controla dependências e permite reexecução |
-
-## 4. DAG `pipeline_final_airquality`
+O pipeline utiliza Apache Airflow para orquestrar as etapas, Python para a ingestão, Kafka para mensageria, Spark para processamento e MinIO para armazenamento.
 
 ```text
-create_kafka_topic -> run_producer -> run_spark_job -> validate_output
+                    Apache Airflow
+                    (Orquestração)
+                           |
+                           v
+airquality.csv -> Producer Python -> Kafka
+                                  (sensor_raw)
+                                       |
+                                       v
+                                  Spark/PySpark
+                                       |
+                                       v
+                                  MinIO (Parquet)
 ```
 
-1. `create_kafka_topic`: cria o tópico `sensor_raw` (1 partição, fator de replicação 1), se ainda não existir.
-2. `run_producer`: executa o Producer, que publica os registros em JSON.
-3. `run_spark_job`: lê o tópico em lote (`spark.read.format("kafka")`), converte `CO`, `NO2`, `Temperature`, `Relative_Humidity` e `Absolute_Humidity` para `double`, monta o `timestamp` a partir de `Date` e `Time` e grava o Parquet.
-4. `validate_output`: confirma que existem arquivos `.parquet` no caminho de saída do MinIO.
+O arquivo CSV é lido diretamente pelo Producer Python, a partir do volume disponibilizado no contêiner do Airflow. O resultado do processamento é armazenado no MinIO.
 
-A execução é manual (sem agendamento).
+Todos os contêineres utilizados na execução se comunicam pela rede Docker `mybridge`.
 
-## 5. Como executar
+## 3. Tecnologias utilizadas
 
-1. Criar a rede: `docker network create mybridge || true`
-2. Subir, nesta ordem, cada ambiente com `docker compose up -d`: MinIO, Kafka, Spark (`--build`) e Airflow (`pre-setup.sh` e `post-setup.sh`).
-3. No MinIO (`http://localhost:9001`, usuário e senha de laboratório `minioadmin`), criar o bucket `air-quality`.
-4. Copiar `airquality.csv` e os scripts para as pastas montadas do Airflow e do Spark, conforme usado nos caminhos do código.
-5. No Airflow (`http://localhost:8080`), ativar a DAG `pipeline_final_airquality` e executá-la manualmente.
-6. Conferir os arquivos Parquet em `air-quality/processed/airquality/` no MinIO.
+| Tecnologia | Função no projeto |
+|---|---|
+| Docker | Execução dos serviços em contêineres |
+| Rede `mybridge` | Comunicação entre os contêineres |
+| Apache Airflow | Orquestração e validação das etapas |
+| Python | Leitura do CSV e publicação dos registros |
+| Apache Kafka | Recebimento das mensagens JSON no tópico `sensor_raw` |
+| Apache Spark / PySpark | Leitura, interpretação e transformação dos dados |
+| MinIO | Armazenamento dos dados processados |
+| Parquet | Formato de armazenamento final |
 
-Observação: a DAG usa `docker exec` com os nomes dos contêineres (`kafka_kafka1_1`, `spark_spark_1`, `minio`). Esses nomes dependem do ambiente em que o projeto foi executado.
+## 4. Funcionamento do pipeline
 
-## 6. Resultados e evidências
+A DAG `pipeline_final_airquality` organiza a execução em quatro tarefas:
 
-- A DAG foi executada manualmente no Airflow. A primeira execução falhou na tarefa `run_spark_job`; após a correção, uma nova execução concluiu as quatro tarefas com sucesso (print abaixo).
+```text
+create_kafka_topic
+        |
+        v
+run_producer
+        |
+        v
+run_spark_job
+        |
+        v
+validate_output
+```
 
-![Execução da DAG no Airflow](Captura%20de%20tela%202026-12-02%20094718.png)
+1. **create_kafka_topic:** cria o tópico `sensor_raw`, caso ainda não exista.
+2. **run_producer:** executa o Producer Python, que lê o CSV e publica os registros como mensagens JSON no Kafka.
+3. **run_spark_job:** utiliza Spark para consumir as mensagens do Kafka, interpretar os dados, converter os campos numéricos para `double`, combinar data e hora na coluna `timestamp` e gravar o resultado em Parquet.
+4. **validate_output:** verifica se existem arquivos Parquet no caminho de saída do MinIO.
 
-*Figura: DAG `pipeline_final_airquality` no Airflow. A primeira execução falhou em `run_spark_job` e a segunda concluiu as quatro tarefas.*
+A execução da DAG é realizada manualmente, sem agendamento automático.
 
-- Causa da falha da primeira execução e correção: a tarefa `run_spark_job` falhou na primeira execução e foi corrigida antes da segunda, que concluiu as quatro tarefas com sucesso.
-- Limitação desta entrega: por problema na máquina usada no desenvolvimento (reinício do computador e perda do ambiente em execução) antes do envio, não foi possível refazer a captura dos demais registros (arquivos Parquet no MinIO, tópico no Kafka UI e lista de contêineres). Essas evidências podem ser reproduzidas seguindo a seção 5.
+## 5. Resultados e evidências
 
-## 7. Extras no repositório
+O pipeline foi executado com sucesso no ambiente configurado. Na execução concluída, as quatro tarefas da DAG finalizaram com sucesso.
 
-A pasta `celery/` reúne exercícios de mensageria e tarefas assíncronas (Redis Pub/Sub, RabbitMQ com Pika e Celery com Redis/RabbitMQ). São atividades da disciplina que não estão integradas a este pipeline.
+O processamento gerou arquivos Parquet no bucket `air-quality`, no caminho:
+
+```text
+processed/airquality/
+```
+
+As evidências disponíveis no repositório incluem:
+
+- Histórico de execuções da DAG no Airflow;
+- Registro dos contêineres Docker;
+- Configuração da rede `mybridge`;
+- Listagem dos arquivos Parquet armazenados no MinIO;
+- Captura da execução da DAG no Airflow;
+- Captura complementar do dashboard AirPulse.
+
+### Evidências
+
+**Execução da DAG no Airflow**
+
+![Execução da DAG no Airflow](evidencias/evidencia-airflow-pipeline.png)
+
+**Dashboard complementar AirPulse**
+
+![Dashboard AirPulse](evidencias/dashboard-visao-geral-airpulse.png)
+
+Os registros textuais e demais informações técnicas podem ser consultados diretamente na pasta [`evidencias/`](evidencias/).
+
+## 6. Observações sobre a execução
+
+Durante o desenvolvimento, ocorreu uma execução malsucedida da DAG. Posteriormente, uma nova execução foi concluída com sucesso, incluindo as etapas de criação do tópico, ingestão, processamento e validação da saída.
+
+Os horários registrados nos arquivos de execução do Airflow estão em UTC. Para conversão ao horário de Brasília, deve-se considerar UTC−3.
+
+## 7. Atividades complementares
+
+A pasta `celery/` reúne exercícios de mensageria e tarefas assíncronas realizados na disciplina, utilizando Redis Pub/Sub, RabbitMQ com Pika e Celery com Redis e RabbitMQ.
+
+Essas atividades são independentes e não estão integradas ao pipeline principal de qualidade do ar.
+
+O dashboard AirPulse também é apresentado como complemento visual, não sendo uma das etapas obrigatórias do pipeline.
 
 ## 8. Estrutura do projeto
 
 ```text
-.
+Projeto-Pipeline-de-Dados/
 ├── README.md
-├── Captura de tela 2026-12-02 094718.png   # print da execução da DAG
 ├── pipeline/
 │   ├── airquality.csv
 │   ├── kafka_producer_job.py
 │   ├── spark_process_job.py
 │   └── pipeline_airquality_dag.py
-└── celery/              # atividade de mensageria
+├── celery/
+│   └── ...
+└── evidencias/
+    ├── airflow-execucoes.txt
+    ├── containers.txt
+    ├── dashboard-visao-geral-airpulse.png
+    ├── evidencia-airflow-pipeline.png
+    ├── minio-parquet.txt
+    └── rede-mybridge.json
 ```
+
+## 9. Repositório
+
+O código-fonte, os arquivos do projeto e as evidências estão disponíveis em:
+
+[GitHub — Projeto Pipeline de Dados](https://github.com/geovannadsb/Projeto-Pipeline-de-Dados)
