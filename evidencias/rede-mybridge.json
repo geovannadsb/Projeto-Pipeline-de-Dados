@@ -1,0 +1,108 @@
+[
+    {
+        "Name": "mybridge",
+        "Id": "5ee7afb55c4deb3f977dfcba64432bf6f5d14529bf5a033d1cad5c6c9b6c55bf",
+        "Created": "2026-11-08T19:51:19.18608962-03:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": {},
+            "Config": [
+                {
+                    "Subnet": "172.18.0.0/16",
+                    "Gateway": "172.18.0.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Containers": {
+            "02e799adc62ab09e0dcce17d618b38ba98d8167ab9dd58412ede59649b2e180a": {
+                "Name": "minio",
+                "EndpointID": "ef235492f64fe4fb4d8609a3b7c7d9ad5d999fedac3548a01c9a9bc840a7b8f5",
+                "MacAddress": "02:42:ac:12:00:03",
+                "IPv4Address": "172.18.0.3/16",
+                "IPv6Address": ""
+            },
+            "12eef81eb9dd22505f372bdb4b5e901073fcd6176c85bc2959da4e589670aa25": {
+                "Name": "kafka_kafka-ui_1",
+                "EndpointID": "a5329e961c16b051b61572a47f7e7980012415e5471ac68cf2cbf80231488714",
+                "MacAddress": "02:42:ac:12:00:0b",
+                "IPv4Address": "172.18.0.11/16",
+                "IPv6Address": ""
+            },
+            "2256a2e788ab53780cccdc7157a0d68f732d15d09031b9a73d3eec80fd023fbb": {
+                "Name": "kafka_zookeeper_1",
+                "EndpointID": "ffd3ff0fa16cf988590195f46b16d19584c563a9105b7c279403f257d40ac87c",
+                "MacAddress": "02:42:ac:12:00:08",
+                "IPv4Address": "172.18.0.8/16",
+                "IPv6Address": ""
+            },
+            "242253bb3f7e870c6afa6418010ae61e599ae1231d851c25aa07cd7cf89feae5": {
+                "Name": "airflow_airflow-scheduler_1",
+                "EndpointID": "9ca3f974ab76987b8f95bdfd1ac45ce6a8d4592b77ddac5325d026ae8ceb95e8",
+                "MacAddress": "02:42:ac:12:00:06",
+                "IPv4Address": "172.18.0.6/16",
+                "IPv6Address": ""
+            },
+            "2e072457d9d0bef756e1e37cb1188d3e1f8241e2068bb39718f819ef84921b7a": {
+                "Name": "airflow_postgres_1",
+                "EndpointID": "f6ee74fd0f3f2bc71f45431723880ea953724464ad88eed1e4135f25c0a14b37",
+                "MacAddress": "02:42:ac:12:00:05",
+                "IPv4Address": "172.18.0.5/16",
+                "IPv6Address": ""
+            },
+            "33e5613a0118f23807610e24d1cf157fb6c34bd2e4288aa9bdf126473bbc62d7": {
+                "Name": "kafka_kafka1_1",
+                "EndpointID": "22c766442cb1962deffbaa35ced920bd722d595cc1c949a4aac9ddd759f59be4",
+                "MacAddress": "02:42:ac:12:00:0a",
+                "IPv4Address": "172.18.0.10/16",
+                "IPv6Address": ""
+            },
+            "76e70e17e7b2aac949387a942d4b2b92b6349a4dbe829b04b55ccf732e1345ef": {
+                "Name": "airflow_airflow-webserver_1",
+                "EndpointID": "289e6329fcab97cf9e6de0a2dfb83d778e37d8929fde51b0acc483a4c48c753d",
+                "MacAddress": "02:42:ac:12:00:07",
+                "IPv4Address": "172.18.0.7/16",
+                "IPv6Address": ""
+            },
+            "90eeb07c7f986d6ee3c97b110ef8d061227e8d3947ad1823dd9ab3c721a214e0": {
+                "Name": "kafka_kafka2_1",
+                "EndpointID": "3f3145ee8f450f3baee2e4d3fbb4eedcfa478dab2997ccb0b6b32f1d30abb63b",
+                "MacAddress": "02:42:ac:12:00:09",
+                "IPv4Address": "172.18.0.9/16",
+                "IPv6Address": ""
+            },
+            "aae976a88a3d92e5aeb2748b93d56e52a4f2795c7dd9285f9f043c851577f003": {
+                "Name": "redis",
+                "EndpointID": "66c5b4a20e776850e82d7e8a55dcfc0c6b7d282eb9e73d6d3847256fcca9af3a",
+                "MacAddress": "02:42:ac:12:00:02",
+                "IPv4Address": "172.18.0.2/16",
+                "IPv6Address": ""
+            },
+            "bf36a5330f2974d49c8913805b271de24014945df76dd50349aeb6807737c59c": {
+                "Name": "spark_spark_1",
+                "EndpointID": "378225bbee42bb92e600584c4d9b3b9cef096f2cdba1d1b01bbac107191af06f",
+                "MacAddress": "02:42:ac:12:00:0c",
+                "IPv4Address": "172.18.0.12/16",
+                "IPv6Address": ""
+            },
+            "d70960963a49fb0b52d755953e587961097c3a33eaa0bf1fb3eec0334901a1cf": {
+                "Name": "rabbitmq",
+                "EndpointID": "840c7af119e1853606b4286f1a39d64a62ab9e328acbfe097573ff2ea88346b5",
+                "MacAddress": "02:42:ac:12:00:04",
+                "IPv4Address": "172.18.0.4/16",
+                "IPv6Address": ""
+            }
+        },
+        "Options": {},
+        "Labels": {}
+    }
+]
