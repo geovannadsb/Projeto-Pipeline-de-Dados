@@ -1,0 +1,16 @@
+# Arquivos de credenciais
+.env
+.env.*
+!.env.example
+
+# Arquivos temporários
+*.log
+*.tmp
+*.save
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/

@@ -1,0 +1,13 @@
+flowchart TD
+    A["Arquivo airquality.csv"] --> B["Producer Python<br/>Leitura e conversão para JSON"]
+    B --> C["Apache Kafka<br/>Tópico sensor_raw"]
+    C --> D["Apache Spark / PySpark<br/>Leitura e transformação"]
+    D --> E["MinIO<br/>Bucket air-quality"]
+    E --> F["Arquivos Parquet"]
+
+    G["Apache Airflow<br/>DAG pipeline_final_airquality"] -.-> B
+    G -.-> C
+    G -.-> D
+    G -.-> E
+
+    G --> H["Validação da saída<br/>Existência de arquivos Parquet"]
